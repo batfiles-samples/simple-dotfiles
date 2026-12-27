@@ -1,11 +1,16 @@
-; Installed at ~/.gitconfig, by the directory action covering this folder.
+; Installed at ~/.gitconfig by the `rcfiles` action, which links everything in
+; this directory.
 ;
-; The excludesfile below is the other half of the `gitignore` action, which
-; does have to be named: it installs `git/gitignore` as `~/.config/git/ignore`
-; -- a different name in a different place, so no directory action reaches it.
+; ~/.gitconfig is a link to this file, so `git config --global` writes here.
+; Settings for one machine go in ~/.gitconfig.local, included at the end.
 
 [core]
+	; Installed from git/gitignore.
 	excludesfile = ~/.config/git/ignore
+
+[user]
+	; Ask for a name and email instead of guessing them from the host.
+	useConfigOnly = true
 
 [init]
 	defaultBranch = main
@@ -16,3 +21,8 @@
 [alias]
 	st = status --short
 	lg = log --oneline --graph --decorate
+
+; Last, so that the machine's own settings win. Installed as an editable copy
+; of git/gitconfig.local.
+[include]
+	path = ~/.gitconfig.local

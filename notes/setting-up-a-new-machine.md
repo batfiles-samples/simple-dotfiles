@@ -1,14 +1,10 @@
 # Setting up a new machine
 
-Nothing in `batfiles.toml` names this file, so `batfiles sync` will not install
-it anywhere. That is deliberate: a dotfiles repository accumulates notes,
-scripts, and half-finished ideas, and only the entries the manifest declares
-have any meaning to batfiles. Everything else is just a file in a Git
-repository.
+No action in `batfiles.toml` names this file or its directory, so
+`batfiles sync` does not install it. Notes and unfinished ideas can live beside
+your dotfiles.
 
-The steps that are not yet automated:
-
-1. Install the package manager.
-2. Install zsh, tmux, neovim, git.
-3. Clone this repository to `~/dotfiles`.
-4. Run `batfiles sync`.
+1. Install zsh, tmux, neovim, git, and batfiles.
+2. Clone this repository to `~/dotfiles`.
+3. Preview with `batfiles sync --dry-run`, then run `batfiles sync`.
+4. Put your name and email in `~/.gitconfig.local`.

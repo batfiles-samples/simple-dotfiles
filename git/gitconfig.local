@@ -1,0 +1,8 @@
+; Copied once to ~/.gitconfig.local, which is yours to edit. Later syncs keep
+; your edits, and nothing you write there reaches the repository.
+;
+; Git refuses to commit until you fill these in and remove the semicolons.
+
+[user]
+;	name = Your Name
+;	email = you@example.com

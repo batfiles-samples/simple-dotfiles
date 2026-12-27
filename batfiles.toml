@@ -1,27 +1,25 @@
-# A batfiles leaf repository.
+# What this repository installs, and where. `batfiles sync` runs these actions
+# in the order they are written.
 #
-# Two action types exist today, and both make symlinks:
+# Three action types cover most dotfiles:
 #
-#   symlink      one source, one exact destination
-#   symlink-dir  every direct child of a directory, into one directory
+#   symlink-dir  links every file in a directory, each under its own name
+#   symlink      links one file or directory, to exactly the place you name
+#   copy         installs a starting file that is then yours to edit
 #
-# The rule this repository is arranged around: if a file's destination is its
-# own name in some directory, `symlink-dir` covers it and you never touch the
-# manifest again. If the destination is a *different* name, or somewhere of its
-# own, it needs a `symlink` that says so.
+# `id` names an action so you can run it alone, and `group` names a set:
 #
-# Actions run in the order they are written here.
+#   batfiles apply-action --id tmux
+#   batfiles apply-group --group shell
 
 # ---------------------------------------------------------------------------
-# files/ -> ~/.<name>
+# symlink-dir: a whole directory of files, one entry
 # ---------------------------------------------------------------------------
 
-# One entry for every plain dotfile. `dot-prefix` adds the leading `.`, which
-# is why the repository can keep them undotted and readable.
+# files/zshrc -> ~/.zshrc, and the same for everything else in files/. With
+# `dot-prefix`, the files are kept here without their leading dot.
 #
-# The payoff: `files/ackrc` is installed by this action and is named nowhere.
-# It was dropped into the directory, and the next sync picked it up. Adding
-# `files/inputrc` tomorrow needs no change here either.
+# A file added to files/ is installed by the next sync. Nothing here changes.
 [[actions]]
 type = "symlink-dir"
 id = "rcfiles"
@@ -30,15 +28,10 @@ source-dir = "files"
 dest-dir = "~"
 dot-prefix = true
 
-# ---------------------------------------------------------------------------
-# bin/ -> ~/.local/bin/<name>
-# ---------------------------------------------------------------------------
-
-# The same action without `dot-prefix`, because a script on the PATH keeps its
-# name. `~/.local/bin` need not exist — a missing `dest-dir` is created.
+# bin/proj -> ~/.local/bin/proj. No `dot-prefix`: a script keeps its name.
 #
-# A symlink carries no mode of its own, so these stay executable because the
-# files in the repository are. Keep the bit set in Git and it survives.
+# ~/.local/bin stays a real directory, so other programs can install there too.
+# The scripts are executable because the files in this repository are.
 [[actions]]
 type = "symlink-dir"
 id = "binfiles"
@@ -47,16 +40,10 @@ source-dir = "bin"
 dest-dir = "~/.local/bin"
 
 # ---------------------------------------------------------------------------
-# The ones that have to be named individually
+# symlink: one file or directory, with a name or place of its own
 # ---------------------------------------------------------------------------
 
-# Everything below installs under a name, or in a place, that does not match
-# its source. No directory action can express that, and this is the whole of
-# when you still reach for `symlink`.
-
-# `gitignore` here, `ignore` there. A dotfiles repository reads better without
-# a tree of dot-directories in it, and the manifest is where the two naming
-# schemes get reconciled.
+# Installed under a different name. Missing parent directories are created.
 [[actions]]
 type = "symlink"
 id = "gitignore"
@@ -64,7 +51,6 @@ group = "git"
 source = "git/gitignore"
 dest = "~/.config/git/ignore"
 
-# Two directories away from where it lives here. Missing parents are created.
 [[actions]]
 type = "symlink"
 id = "zsh-aliases"
@@ -72,11 +58,9 @@ group = "shell"
 source = "shell/aliases.zsh"
 dest = "~/.config/zsh/aliases.zsh"
 
-# A `source` may be a directory: one link at the destination, and the whole
-# tree reachable through it. Note how this differs from `symlink-dir` above —
-# that links a directory's *children*, one link each; this links the directory
-# itself, one link total. So a file added under `editor/nvim/` later appears
-# with no sync at all.
+# The source is a directory, so this makes one link to all of it. A file added
+# under editor/nvim/ is there at once, without a sync. Compare `binfiles`, which
+# links the files inside a directory one by one.
 [[actions]]
 type = "symlink"
 id = "nvim"
@@ -90,3 +74,18 @@ id = "tmux"
 group = "tmux"
 source = "tmux/tmux.conf"
 dest = "~/.config/tmux/tmux.conf"
+
+# ---------------------------------------------------------------------------
+# copy: a starting file to edit on each machine
+# ---------------------------------------------------------------------------
+
+# Your name and email, which files/gitconfig includes. They can differ between
+# machines and do not belong in a shared repository, so this is a copy: edit
+# ~/.gitconfig.local and later syncs leave it alone. Editing a symlinked file
+# would change the one in this repository.
+[[actions]]
+type = "copy"
+id = "gitconfig-local"
+group = "git"
+source = "git/gitconfig.local"
+dest = "~/.gitconfig.local"
